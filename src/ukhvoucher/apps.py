@@ -2,6 +2,7 @@
 
 import webob.exc
 import transaction
+import ldap
 
 from functools import partial
 from base64 import decodestring
@@ -40,58 +41,113 @@ def transaction_sql(engine):
     return sql_wrapped
 
 
-USERS = {
+def authenticate(usern, password):
+    #print usern
+    try:
+        conn = ldap.initialize('ldap://srv-rodc01.ukh.local')
+        dc_usern = usern + "@ukh.local"
+        conn.protocol_version = 3
+        conn.set_option(ldap.OPT_REFERRALS, 0)
+        ret = conn.simple_bind_s(dc_usern, password)
+        result = conn.search_s('dc=ukh,dc=local', ldap.SCOPE_SUBTREE, 'userPrincipalName=' + dc_usern, ['memberOf'])
+        #print result
+        rollen = []
+        for x in result[0][1]['memberOf']:
+            x = x.split(",")
+            roll = x[0]
+            roll = roll.replace("CN=","")
+            rollen.append(roll)
+        session = getSession()
+        if "Rolle_EHP_Administration" in rollen:
+            rolle = {'login': usern, 'passwort': '',
+                     'permissions': ('manage.vouchers', 'display.vouchers',)}
+            session['rolle'] = rolle
+            return True
+        elif "Rolle_EHP_Nutzer" in rollen:
+            rolle = {'login': usern, 'passwort': '',
+                     'permissions': ('display.vouchers',)}
+            session['rolle'] = rolle
+            return True
+        else:
+            session['rolle'] = ""
+            return None
+    except:
+        return None
+
+
+#USERS = {
+#    'admin': dict(
+#        login="admin", passwort="!admin!",
+#        permissions=('manage.vouchers', 'display.vouchers')),
+#    'mseibert': dict(
+#        login="mseibert", passwort="susanne09",
+#        permissions=('manage.vouchers', 'display.vouchers')),
+#    'mleber': dict(
+#        login="mleber", passwort="ehr17!",
+#        permissions=('manage.vouchers', 'display.vouchers')),
+#    'sgreubel': dict(
+#        login="sgreubel", passwort="EH875!",
+#        permissions=('manage.vouchers', 'display.vouchers')),
+#    'aburkhard': dict(
+#        login="aburkhard", passwort="NY259!",
+#        permissions=('manage.vouchers', 'display.vouchers')),
+#    'rknittel': dict(
+#        login="rknittel", passwort="XA056!",
+#        permissions=('manage.vouchers', 'display.vouchers')),
+#    'bsvejda': dict(
+#        login="bsvejda", passwort="ZT780!",
+#        permissions=('manage.vouchers', 'display.vouchers')),
+#    'pschaeferdeluca': dict(
+#        login="pschaeferdeluca", passwort="UK926!",
+#        permissions=('manage.vouchers', 'display.vouchers')),
+#    'dreichelt': dict(
+#        login="dreichelt", passwort="xq819!",
+#        permissions=('manage.vouchers', 'display.vouchers')),
+#    'amehicjusic': dict(
+#        login="amehicjusic", passwort="tz851!",
+#        permissions=('manage.vouchers', 'display.vouchers')),
+#    'viewer': dict(
+#        login="viewer", passwort="viewer",
+#        permissions=("display.vouchers",)),
+#    }
+
+
+USERSLOKAL = {
     'admin': dict(
         login="admin", passwort="!admin!",
         permissions=('manage.vouchers', 'display.vouchers')),
-    'mseibert': dict(
-        login="mseibert", passwort="susanne09",
-        permissions=('manage.vouchers', 'display.vouchers')),
-    'mleber': dict(
-        login="mleber", passwort="ehr17!",
-        permissions=('manage.vouchers', 'display.vouchers')),
-    'hgabt': dict(
-        login="hgabt", passwort="AB471!",
-        permissions=('manage.vouchers', 'display.vouchers')),
-    'ckraft': dict(
-        login="ckraft", passwort="QX392!",
-        permissions=('manage.vouchers', 'display.vouchers')),
-    'aburkhard': dict(
-        login="aburkhard", passwort="NY259!",
-        permissions=('manage.vouchers', 'display.vouchers')),
-    'rknittel': dict(
-        login="rknittel", passwort="XA056!",
-        permissions=('manage.vouchers', 'display.vouchers')),
-    'evstraub': dict(
-        login="evstraub", passwort="AH221!",
-        permissions=('manage.vouchers', 'display.vouchers')),
-    'bsvejda': dict(
-        login="bsvejda", passwort="ZT780!",
-        permissions=('manage.vouchers', 'display.vouchers')),
-    'pschaeferdeluca': dict(
-        login="pschaeferdeluca", passwort="UK926!",
-        permissions=('manage.vouchers', 'display.vouchers')),
-    'dreichelt': dict(
-        login="dreichelt", passwort="xq819!",
-        permissions=('manage.vouchers', 'display.vouchers')),
-    'amehicjusic': dict(
-        login="amehicjusic", passwort="tz851!",
-        permissions=('manage.vouchers', 'display.vouchers')),
-    'viewer': dict(
-        login="viewer", passwort="viewer",
+    'ukhviewer': dict(
+        login="ukhviewer", passwort="viewer",
         permissions=("display.vouchers",)),
     }
+
+
+#@implementer(ICredentials)
+#class Access(GlobalUtility):
+#    name('admins')
+#
+#    def log_in(self, request, username, password, **kws):
+#        user = USERS.get(username)
+#        if user and user['passwort'] == password:
+#            return True
+#        return None
 
 
 @implementer(ICredentials)
 class Access(GlobalUtility):
     name('admins')
-
     def log_in(self, request, username, password, **kws):
-        user = USERS.get(username)
-        if user and user['passwort'] == password:
-            return True
-        return None
+        ret = authenticate(username, password)
+        if ret is None:
+            userlokal = USERSLOKAL.get(username)
+            if userlokal and userlokal['passwort'] == password:
+                session = getSession()
+                session['rolle'] = userlokal
+                return True
+            else:
+                return None
+        else:
+            return ret
 
 
 @implementer(ICredentials)
@@ -171,7 +227,8 @@ class Admin(SQLPublication, SecurePublication):
         if username:
             session = getSession()
             masquarade = session.get('masquarade', None)
-            user = USERS.get(username)
+            #user = USERS.get(username)
+            user = session.get('rolle', None)
             permissions = frozenset(user['permissions'])
             return AdminPrincipal(username, masquarade, permissions)
         return unauthenticated_principal

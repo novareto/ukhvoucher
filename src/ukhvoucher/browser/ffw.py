@@ -175,6 +175,9 @@ class FFWForm(api.Form):
         if jahr == "2021" or jahr == "2022":
             verw_zweck = "Erste-Hilfe-Budget 2021/2022"
             betrag = (float(data['einsatzkraefte']) * 0.1 + float(data['betreuer'])) * (35.00 + 12.00 + 6.99)
+        if jahr == "2023" or jahr == "2024":
+            verw_zweck = "Erste-Hilfe-Budget 2023/2024"
+            betrag = (float(data['einsatzkraefte']) * 0.1 + float(data['betreuer'])) * (37.04 + 7.40)
         data['verw_zweck'] = verw_zweck
         #data['last_budget'] = "0,0"
         rep = data['last_budget'].replace(',', '.')
@@ -375,4 +378,4 @@ class INFO(uvclight.Viewlet):
         return K10 in self.request.principal.getCategory()
 
     def render(self):
-        return "<div class'pull-right'> <a target='_blank' href='info.pdf' class='btn btn-primary'> Info Feuerwehr </a> </div>"
+        return "<div class'pull-right'> <a target='_blank' href='https://www.ukh.de/feuerwehr/erste-hilfe/erste-hilfe-lehrgaenge-feuerwehr' class='btn btn-primary'> Info Feuerwehr </a> </div>"

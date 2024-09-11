@@ -44,11 +44,23 @@ nicht mehr. </p>
              </p>
              <!-- #################### -->
 
+          <div tal:condition="cat['abwstatus'] == u'offen'">
+            <button tal:condition="not: cat_vouchers" type="button" class="btn btn-primary btn-lg" data-toggle="modal">
+              Der Antrag auf Berechtigungsscheine ist offen
+            </button>
+          <a href="" tal:attributes="href cat['infolink']" target="_blank" class="btn btn-primary"> Info </a>
+          </div>
 
+          <div tal:condition="cat['abwstatus'] is None">
+            <button tal:condition="not: cat_vouchers" type="button" class="btn btn-primary btn-lg" data-toggle="modal" tal:attributes="data-target '#' + cat['name']">
+              Berechtigungsscheine anfordern
+            </button>
 
+          <!--
           <button tal:condition="not: cat_vouchers" type="button" class="btn btn-primary btn-lg" data-toggle="modal" tal:attributes="data-target '#' + cat['name']">
             Berechtigungsscheine anfordern
           </button>
+          -->
 
           <a href="" tal:attributes="href string:${view.application_url()}/pdf?cat=${cat['name']}">
             <button tal:condition="cat_vouchers" type="button" class="btn btn-primary btn-lg" data-toggle="modal">
@@ -57,6 +69,8 @@ nicht mehr. </p>
           </a>
 
           <a href="" tal:attributes="href cat['infolink']" target="_blank" class="btn btn-primary"> Info </a>
+          </div>
+
         <div class="modal fade" tal:attributes="id cat['name']">
           <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -104,7 +118,7 @@ nicht mehr. </p>
     <p> Sie haben die Möglichkeit Ihre Berechtigungsscheine nun herunterzuladen. </p>
     <a href="" tal:attributes="href string:${view.application_url()}/pdf"><h3><u> Alle Berechtigungsscheine Downloaden </u></h3></a>
   </div>
-  <a href="http://www.ukh.de/praevention/erste-hilfe-verfahren" target="_blank">
+  <a href="https://www.ukh.de/suche?tx_solr%5Bq%5D=erste+hilfe" target="_blank">
       <h3><u> Weitere Informationen zur Ersten Hilfe erhalten Sie hier.</u></h3>
   </a>
 </div>

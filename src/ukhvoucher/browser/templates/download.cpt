@@ -14,7 +14,7 @@
 <div tal:condition ="data['grund'].strip() != ''">
   <br>
   <p>
-    Die Antragsdaten für den Zeitraum 2021/2022 weichen um 10 % oder mehr vom vorhergehenden Budgetantrag ab.
+    Die Antragsdaten für den Zeitraum 2023/2024 weichen um 10 % oder mehr vom vorhergehenden Budgetantrag ab.
   </p>
 
   <p>
@@ -28,9 +28,10 @@
 </div>
 
 <p>
-Basierend auf den aktuell gültigen Gebühren* ergibt sich ein Betrag von <font color="red"><b tal:content="data['betrag']"> </b> € </font> zur
+Basierend auf den aktuell gültigen <a target="_blank" href="https://www.ukh.de/feuerwehr/erste-hilfe/erste-hilfe-lehrgaenge-feuerwehr"><font color="#0000FF"> Gebühren </font></a>
+ergibt sich ein Betrag von <font color="red"><b tal:content="data['betrag']"> </b> € </font> zur
 Durchführung von Erste-Hilfe-Lehrgängen für 10 % der aktiven Einsatzkräfte sowie für
-jede/n Betreuer/in für die Kalenderjahre 2021 und 2022.
+jede/n Betreuer/in für die Kalenderjahre 2023 und 2024.
 </p>
 
 <p>
@@ -94,6 +95,4 @@ Der Betrag in Höhe von <font color="red"><b tal:content="data['zahlbetrag']"> <
 <label> Ihr Antrag wurde am <b tal:content="data['datum']"> </b> an die Unfallkasse Hessen übermittelt.</label>
 <br>
 <br>
-  
-* Die aktuell gültigen Gebühren entnehmen Sie bitte www.ukh.de, Webcode U1081.
 </div>

@@ -18,6 +18,7 @@ from reportlab.lib.units import cm, mm
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.colors import black
 from reportlab.graphics.barcode import code128
+from cromlech.browser import getSession
 from cromlech.sqlalchemy import get_session
 from ukhvoucher import models
 from sqlalchemy import and_
@@ -62,8 +63,16 @@ class PDF(uvclight.Page):
         pz = 0
         #z2 = len(principal.getVouchers())
         for voucher in principal.getVouchers(cat=self.request.form.get('cat')):
-            from ukhvoucher.apps import USERS
-            if voucher.generation.user.strip() not in USERS.keys():
+            #from ukhvoucher.apps import USERS
+            #if voucher.generation.user.strip() not in USERS.keys():
+            session = getSession()
+            no_ukh = True
+            if session:
+                if 'rolle' in session:
+                    rolle = session['rolle']
+                    if rolle != '':
+                        no_ukh = False
+            if no_ukh is True:
                 account = self.getAccount(voucher.generation.user_login or voucher.generation.autor.strip())
             if voucher.status.strip() == CREATED or voucher.status.strip() == MANUALLY_CREATED:
             #if voucher.status.strip() == CREATED:
@@ -188,6 +197,8 @@ class PDF(uvclight.Page):
                     c.drawString(2.5 * cm, y * cm, u'Gültigkeit für einen Lehrgang zwischen 01.01.2019 und 31.12.2020')
                 if jahr == '2021' or jahr == '2022':
                     c.drawString(2.5 * cm, y * cm, u'Gültigkeit für einen Lehrgang zwischen 01.01.2021 und 31.12.2022')
+                if jahr == '2023' or jahr == '2024':
+                    c.drawString(2.5 * cm, y * cm, u'Gültigkeit für einen Lehrgang zwischen 01.01.2023 und 31.12.2024')
                 y = y - 0.6
                 c.drawString(2.5 * cm, y * cm, u'Der Berechtigungsschein ist spätestens bei Lehrgangsteilnahme der ermächtigten Stelle')
                 y = y - 0.6
@@ -209,9 +220,11 @@ class PDF(uvclight.Page):
                 c.drawString(2.5 * cm, y *cm, u'Ansprechpartner')
                 y = y - 0.8
                 if titel != '':
-                    c.drawString(2.5 * cm, y * cm, "%s %s %s %s" % (account.anrede.strip(), account.titel.strip(), account.vname.strip(), account.nname.strip()))
+                    #c.drawString(2.5 * cm, y * cm, "%s %s %s %s" % (account.anrede.strip(), account.titel.strip(), account.vname.strip(), account.nname.strip()))
+                    c.drawString(2.5 * cm, y * cm, "%s %s %s" % (account.titel.strip(), account.vname.strip(), account.nname.strip()))
                 else:
-                    c.drawString(2.5 * cm, y * cm, "%s %s %s" % (account.anrede.strip(), account.vname.strip(), account.nname.strip()))
+                    #c.drawString(2.5 * cm, y * cm, "%s %s %s" % (account.anrede.strip(), account.vname.strip(), account.nname.strip()))
+                    c.drawString(2.5 * cm, y * cm, "%s %s" % (account.vname.strip(), account.nname.strip()))
                 y = y - 0.5
                 c.drawString(2.5 * cm, y * cm, "Telefon: %s" % telnummer)
                 y = y - 0.5

@@ -335,6 +335,35 @@ class ExternalPrincipal(Principal):
             query = query.filter(models.Voucher.cat == cat)
         return query.all()
 
+
+    #########################################################################
+    # NEU 01.07.2024
+    # Abweichungsprüfung
+    #########################################################################
+    def getOldVouchers(self, cat=None):
+        from time import localtime, strftime
+        JAHR = strftime("%Y", localtime())
+        JAHR = int(JAHR)
+        JAHR -= 2
+        session = get_session("ukhvoucher")
+        from .vocabularies import get_default_abrechnungszeitraum
+        default_zeitraum = get_default_abrechnungszeitraum(zeitpunkt=datetime.datetime(JAHR, 1, 1))
+        from ukhvoucher import log
+        def log(v):
+            print v
+        log(
+            "Abrechnungszeitraum %s - %s" % (default_zeitraum.von, default_zeitraum.bis)
+        )
+        query = session.query(models.Voucher).filter(
+            models.Voucher.user_id == self.oid,
+            models.Voucher.creation_date >= default_zeitraum.von,
+            models.Voucher.creation_date <= default_zeitraum.bis,
+        )
+        if cat:
+            query = query.filter(models.Voucher.cat == cat)
+        return query.all()
+    #########################################################################
+
     @property
     def isFFW(self):
         return K10 in self.getCategory()

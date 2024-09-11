@@ -1,0 +1,36 @@
+<div tal:define="data view.data">
+  <form enctype="multipart/form-data" method="post" novalidate="novalidate"
+        action="" class="form" tal:attributes="action view.action_url">
+
+
+
+<div>
+  <h1>Abweichungsprüfung Anfrage bearbeiten</h1>
+
+
+
+
+</div>
+
+
+<table>
+ <tr>
+   <th width=120px></th>
+   <th width=200px></th>
+ </tr>
+ <tr>
+   <td>Kreditinstitut:</td>
+   <td>
+     <span tal:content="data['oid']"></span>
+   </td>
+ </tr>
+ <tr>
+</table>
+
+
+
+
+
+</form>
+</div>
+

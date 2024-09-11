@@ -1,0 +1,46 @@
+<div>
+  <h1>Historie</h1>
+  <p>Bitte wählen sie den Zeitraum.</p>
+  <form enctype="multipart/form-data" method="post" novalidate="novalidate"
+        action="" class="form" tal:attributes="action view.action_url">
+    <span tal:define="widget view.actionWidgets.get('form.action.20162018')">
+      <span metal:use-macro="macro['action-inline']"></span>
+    </span>
+    <span tal:define="widget view.actionWidgets.get('form.action.20192020')">
+      <span metal:use-macro="macro['action-inline']"></span>
+    </span>
+    <span tal:define="widget view.actionWidgets.get('form.action.20212022')">
+      <span metal:use-macro="macro['action-inline']"></span>
+    </span>
+    <span tal:define="widget view.actionWidgets.get('form.action.20232024')">
+      <span metal:use-macro="macro['action-inline']"></span>
+    </span>
+    <!--
+    -->
+  </form>
+  <br>
+  <p>Hier können Sie über die komplette Tabelle suchen...</p>
+  <input id="myInput" type="text" placeholder="Suchbegriff...">
+  <br>
+  <br>
+  <table id="journal_table" class="tablesorter table table-bordered table-striped table-condensed" tal:define="content view.ZYKLUS" tal:condition="content">
+    <thead>
+      <tr>
+            <th>Mitglied / Zuordnung</th>
+        <th width="80"> Datum </th>
+        <th>Autor</th>
+            <th>Aktion</th>
+            <th>Notiz</th>
+      </tr>
+    </thead>
+    <tbody id="myTable">
+      <tr tal:repeat="result content" tal:attributes="class repeat['result'].odd() and 'odd' or 'even'">
+            <td tal:content="result.oid"> </td>
+            <td tal:content="result.date.strftime('%Y-%m-%d')"> </td>
+            <td tal:content="result.userid"> </td>
+            <td tal:content="result.action"> </td>
+            <td tal:content="result.note.strip()"> </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

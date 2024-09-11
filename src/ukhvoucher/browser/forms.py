@@ -312,11 +312,12 @@ class EditAccount(uvclight.EditForm):
     uvclight.layer(IUserLayer)
     uvclight.context(UserRoot)
     require('users.access')
-    uvclight.title('Stammdaten')
-    label = u"Stammdaten"
-    description = u"Bitte geben Sie Ihre Stammdaten an:"
+    uvclight.title('Kontaktdaten')
+    label = u"Kontaktdaten ändern"
+    description = u"Bitte geben Sie Ihre Kontaktdaten an:"
 
-    fields = Fields(IAccount).select('anrede', 'titel', 'vname', 'nname', 'vorwahl', 'phone', 'email', 'funktion')
+    #fields = Fields(IAccount).select('anrede', 'titel', 'vname', 'nname', 'vorwahl', 'phone', 'email', 'funktion')
+    fields = Fields(IAccount).select('titel', 'vname', 'nname', 'vorwahl', 'phone', 'email', 'funktion')
     fields['vname'].htmlAttributes = {'maxlength': 30}
     fields['nname'].htmlAttributes = {'maxlength': 30}
     fields['vorwahl'].htmlAttributes = {'maxlength': 6}
@@ -576,6 +577,19 @@ class Kontakt(uvclight.Form):
     title = u"Anfrage"
     label = u"Bitte senden Sie uns Ihre Nachricht."
 
+    template = uvclight.get_template('kontakt.cpt', __file__)
+
+    def update(self):
+        super(Kontakt, self).update()
+        account = self.request.principal.getAccount()
+        if account:
+            if (account.phone.strip() == "" or
+                account.vorwahl.strip() == "" or
+                account.nname.strip() == "" or
+                account.email.strip() == "" or
+                account.vname.strip() == ""):
+                self.redirect(self.url(self.context, 'edit_account'))
+
     @action(u'Senden')
     def handle_send(self):
         data, errors = self.extractData()
@@ -589,11 +603,14 @@ class Kontakt(uvclight.Form):
         adrplzort = str(adr.zip_code) + ' ' + adr.city
         acuname = acu.vname + ' ' + acu.nname
         acutel = acu.vorwahl.strip() + ' ' + acu.phone.strip()
-        text = MT % (adrname, adrstrasse, adrplzort, data[u'betreff'], data[u'text'], acuname, acutel, acu.email)
-        if data[u'betreff'] == u'Materialbestellung':
-            send_mail('extranet@ukh.de', ('ukh@ukh.de',), u"Kontaktformular Erste Hilfe", text=text)
-        else:
-            send_mail('extranet@ukh.de', ('portal-erste-hilfe@ukh.de',), u"Kontaktformular Erste Hilfe", text=text)
+        #text = MT % (adrname, adrstrasse, adrplzort, data[u'betreff'], data[u'text'], acuname, acutel, acu.email)
+        betreff = u"Kontaktformular Erste Hilfe"
+        text = MT % (adrname, adrstrasse, adrplzort, betreff, data[u'text'], acuname, acutel, acu.email)
+        #if data[u'betreff'] == u'Materialbestellung':
+        #    send_mail('extranet@ukh.de', ('ukh@ukh.de',), u"Kontaktformular Erste Hilfe", text=text)
+        #else:
+        #    send_mail('extranet@ukh.de', ('portal-erste-hilfe@ukh.de',), u"Kontaktformular Erste Hilfe", text=text)
+        send_mail('extranet@ukh.de', ('portal-erste-hilfe@ukh.de',), u"Kontaktformular Erste Hilfe", text=text)
         self.flash(u'Ihre Nachricht wurde an die Unfallkasse Hessen gesendet.')
         self.redirect(self.application_url())
 

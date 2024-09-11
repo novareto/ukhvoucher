@@ -229,10 +229,28 @@ class MenuStatNew(BaseNavMenu):
     title = "Statistik"
 
 
-class Journal(BaseNavMenu):
+#class Journal(BaseNavMenu):
+#    uvclight.order(6)
+#    attribute = "journal"
+#    title = u"Historie"
+
+
+class JournalNEU(BaseNavMenu):
     uvclight.order(6)
-    attribute = "journal"
+    attribute = "historie"
     title = u"Historie"
+
+
+class ABWAdmin(BaseNavMenu):
+    uvclight.order(7)
+    attribute = "abwadminview"
+    title = u"Abweichungsprüfung"
+
+
+class ABWHistorie(BaseNavMenu):
+    uvclight.order(8)
+    attribute = "abwadminhistorie"
+    title = u"Abw.-Historie"
 
 
 class LogoutMenu(uvclight.MenuItem):
@@ -250,7 +268,7 @@ class LogoutMenu(uvclight.MenuItem):
 class Stammdaten(uvclight.MenuItem):
     uvclight.context(Interface)
     menu(IPersonalMenu)
-    uvclight.title(u'Stammdaten')
+    uvclight.title(u'Kontaktdaten ändern')
     uvclight.layer(IUserLayer)
     id = "smi"
     submenu = None
@@ -272,12 +290,24 @@ class PW(uvclight.MenuItem):
     @property
     def available(self):
         principal = self.request.principal
-        from ukhvoucher.apps import USERS
-        if principal.id not in USERS.keys():
+        #from ukhvoucher.apps import USERS
+        #if principal.id not in USERS.keys():
+        #############################################
+        session = getSession()
+        no_ukh = True
+        if session:
+            if 'rolle' in session:
+                rolle = session['rolle']
+                if rolle != '':
+                    no_ukh = False
+        print no_ukh
+        if no_ukh is True:
+        ######################################
             mnr = principal.getAddress().mnr
             if mnr.startswith('3.2.') or mnr.startswith('3.3.'):
                 return False
         return True
+
 
     @property
     def action(self):
@@ -334,6 +364,8 @@ class Logout(uvclight.View):
                 del session['username']
             if 'masquarde' in session:
                 del session['masquarade']
+            if 'rolle' in session:
+                del session['rolle']
 
     def render(self):
         return u"LOGOUT"

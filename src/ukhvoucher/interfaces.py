@@ -134,6 +134,7 @@ HK9 = u"""
 <p>Felder mit <b>*</b> sind Pflichtfelder, diese müssen gefüllt werden.</p>
 """
 
+### Noch relevant ???? (HK10)
 HK10 = u"""
 <h2>K10: Freiwillige Feuerwehren</h2>
 <h4><u>Aktive Einsatzkräfte:</u></h4>
@@ -143,9 +144,9 @@ HK10 = u"""
 <h4><u>Jugendbetreuer/innen:</u></h4>
 <p>Bitte tragen Sie auch hier alle Jugendbetreuer/innen der Orts- oder Stadtteilfeuerwehren ein.
    Die UKH übernimmt für alle einmal in 2 Jahren die Kosten der Erste-Hilfe-Lehrgänge.</p>
-<h4><u>Höhe des in 2017/18 nicht verbrauchten Budgets (siehe Themenspeicher)</u></h4>
-<p>Bitte tragen Sie die Höhe des in 2017/18 nicht benötigten Budgets ein. Noch
-vorhandenes Budget wird Ihnen auf den Folgezeitraum 2019/20 angerechnet.</p>
+<h4><u>Höhe des in 2021/22 nicht verbrauchten Budgets (siehe Themenspeicher)</u></h4>
+<p>Bitte tragen Sie die Höhe des in 2021/22 nicht benötigten Budgets ein. Noch
+vorhandenes Budget wird Ihnen auf den Folgezeitraum 2023/24 angerechnet.</p>
 <p>Felder mit <b>*</b> sind Pflichtfelder, diese müssen gefüllt werden.</p>
 """
 
@@ -176,8 +177,8 @@ HK13 = u"""
 """
 
 RESTBUDGET = u"""
-<p>Bitte tragen Sie die Höhe des in 2019/20 nicht benötigten Budgets ein.
-   Noch vorhandenes Budget wird Ihnen auf den Folgezeitraum 2021/22 angerechnet.</p>
+<p>Bitte tragen Sie die Höhe des in 2021/22 nicht benötigten Budgets ein.
+   Noch vorhandenes Budget wird Ihnen auf den Folgezeitraum 2023/24 angerechnet.</p>
 <p>Bitte denken Sie daran, dass Sie ggf. noch Geld für noch nicht abgerechnete Erste-Hilfe-Lehrgänge aus dem Vorjahr benötigen.
    Geben Sie uns deshalb hier lediglich die Höhe des nicht mehr benötigten Budgets aus dem letzten Antragszeitraum an.</p>
 <p><b>Beispiel:</b></p>
@@ -455,12 +456,12 @@ class IAccount(Interface):
         default=u"eh",
     )
 
-    anrede = schema.Choice(
-        title=_(u"Anrede"),
-        description=_(u"Bitte wählen Sie eine Anrede."),
-        values = (u'Herr', u'Frau'),
-        required = True,
-    )
+    #anrede = schema.Choice(
+    #    title=_(u"Anrede"),
+    #    description=_(u"Bitte wählen Sie eine Anrede."),
+    #    values = (u'Herr', u'Frau'),
+    #    required = True,
+    #)
 
     titel = schema.TextLine(
         title=_(u"Titel"),
@@ -722,7 +723,7 @@ class K1(Interface):
     )
 
     taggedValue('infolink',
-                'http://www.ukh.de/fileadmin/ukh.de/Erste_Hilfe/Erste_Hilfe_PDF_2016_NEU/UKH_K1_Erste-Hilfe_in_Verwaltungs-und_Buerobetrieben.pdf')
+            'https://www.ukh.de/unternehmen-und-beschaeftigte/ersthelfende-im-betrieb/erste-hilfe-lehrgaenge-fuer-betriebe#c11040')
     taggedValue('descr', HK1)
 
 
@@ -742,7 +743,7 @@ class K2(Interface):
     )
 
     taggedValue('infolink',
-                'http://www.ukh.de/fileadmin/ukh.de/Erste_Hilfe/Erste_Hilfe_PDF_2016_NEU/UKH_K2_Erste-Hilfe_in_anderen_Betrieben_und_Hochschulen.pdf')
+            'https://www.ukh.de/unternehmen-und-beschaeftigte/ersthelfende-im-betrieb/erste-hilfe-lehrgaenge-fuer-betriebe#c13094')
     taggedValue('descr', HK2)
 
 
@@ -762,7 +763,7 @@ class K3(Interface):
     )
 
     taggedValue('infolink',
-                'http://www.ukh.de/fileadmin/ukh.de/Erste_Hilfe/Erste_Hilfe_PDF_2016_NEU/UKH_K3_Erste-Hilfe_in_Kindertageseinrichtungen.pdf')
+            'https://www.ukh.de/unternehmen-und-beschaeftigte/ersthelfende-im-betrieb/erste-hilfe-lehrgaenge-fuer-betriebe#c11048')
     taggedValue('descr', HK3)
 
 
@@ -778,7 +779,7 @@ class K4(Interface):
     )
 
     taggedValue('infolink',
-                'http://www.ukh.de/fileadmin/ukh.de/Erste_Hilfe/Erste_Hilfe_PDF_2016_NEU/UKH_K4_Erste-Hilfe-fuer_Beschaeftigte_in_Kolonnen.pdf')
+            'https://www.ukh.de/unternehmen-und-beschaeftigte/ersthelfende-im-betrieb/erste-hilfe-lehrgaenge-fuer-betriebe#c11052')
     taggedValue('descr', HK4)
 
 
@@ -794,7 +795,7 @@ class K5(Interface):
     )
 
     taggedValue('infolink',
-                'http://www.ukh.de/fileadmin/ukh.de/Erste_Hilfe/Erste_Hilfe_PDF_2016_NEU/UKH_K5_Erste-Hilfe_fuer_Beschaeftigte_und_Einrichtungen_mit_erhoehter_Gefaehrdung.pdf')
+            'https://www.ukh.de/unternehmen-und-beschaeftigte/ersthelfende-im-betrieb/erste-hilfe-lehrgaenge-fuer-betriebe#c11054')
     taggedValue('descr', HK5)
 
 
@@ -810,7 +811,7 @@ class K6(Interface):
     )
 
     taggedValue('infolink',
-                'http://www.ukh.de/fileadmin/ukh.de/Erste_Hilfe/Erste_Hilfe_PDF_2016_NEU/UKH_K6_Erste-Hilfe_fuer_Beschaeftigte_in_Einrichtungen_mit_besonders_hoher_Gefaehrdung.pdf')
+            'https://www.ukh.de/unternehmen-und-beschaeftigte/ersthelfende-im-betrieb/erste-hilfe-lehrgaenge-fuer-betriebe#c11057')
     taggedValue('descr', HK6)
 
 
@@ -818,7 +819,7 @@ class K7(Interface):
     u"""Schulen (nur Lehrkräfte) (K7)"""
 
     lehrkraefte = schema.Int(
-        title=_(u"Anzahl Lehrkräfte (ohne Schulbetreuung, Sekretariat, Reinigungs- und Hausmeistertätigkeiten)"),
+        title=_(u"Anzahl Lehrkräfte des gesamten Kollegiums: Zählen Sie auch Lehrkräfte, die nicht am Lehrgang teilnehmen, mit. (Personen mit anderen Tätigkeiten, z. B. Schulbetreuung, Sekretariat, Reinigung, Technik sind nicht zu zählen.)"),
     )
 
     bestaetigung = schema.Bool(
@@ -826,7 +827,7 @@ class K7(Interface):
     )
 
     taggedValue('infolink',
-                'http://www.ukh.de/fileadmin/ukh.de/Erste_Hilfe/Erste_Hilfe_PDF_2016_NEU/UKH_K7_Erste-Hilfe_fuer_Lehrkraefte_an_Schulen.pdf')
+            'https://www.ukh.de/schule/erste-hilfe/erste-hilfe-lehrgang-fuer-lehrkraefte')
     taggedValue('descr', HK7)
 
 
@@ -842,7 +843,7 @@ class K8(Interface):
     )
 
     taggedValue('infolink',
-                'http://www.ukh.de/fileadmin/ukh.de/Erste_Hilfe/Erste_Hilfe_PDF_2016_NEU/UKH_K8_Erste-Hilfe_fuer_Schulpersonal_der_Schultraeger.pdf')
+            'https://www.ukh.de/unternehmen-und-beschaeftigte/ersthelfende-im-betrieb/erste-hilfe-lehrgaenge-fuer-betriebe#c13080')
     taggedValue('descr', HK8)
 
 
@@ -858,7 +859,7 @@ class K9(Interface):
     )
 
     taggedValue('infolink',
-                'http://www.ukh.de/fileadmin/ukh.de/Erste_Hilfe/Erste_Hilfe_PDF_2016_NEU/UKH_K9_Erste-Hilfe_fuer_die_Schulbetreuung.pdf')
+            'https://www.ukh.de/unternehmen-und-beschaeftigte/ersthelfende-im-betrieb/erste-hilfe-lehrgaenge-fuer-betriebe#c13084')
     taggedValue('descr', HK9)
 
 
@@ -908,7 +909,6 @@ class K10(Interface):
 
     last_budget = schema.TextLine(
         title=_(u"Höhe des nicht verbrauchten Budgets in €"),
-        #description=_(u'Bitte tragen Sie die Höhe des in 2017/18 nicht benötigten Budgets ein. Noch vorhandenes Budget wird Ihnen auf den Folgezeitraum 2019/20 angerechnet.'),
         description=_(RESTBUDGET),
         constraint=validatePFloat,
     )
@@ -919,7 +919,7 @@ class K10(Interface):
     )
 
     taggedValue('infolink',
-                'http://www.ukh.de/fileadmin/ukh.de/Erste_Hilfe/Erste_Hilfe_PDF_2016_NEU/UKH_K10_Erste-Hilfe_in_der_Freiwilligen_Feuerwehr.pdf')
+            'https://www.ukh.de/feuerwehr/erste-hilfe/erste-hilfe-lehrgaenge-feuerwehr')
     taggedValue('descr', HK10)
 
 
@@ -947,7 +947,7 @@ class K11(Interface):
     )
 
     taggedValue('infolink',
-                'http://www.ukh.de/fileadmin/ukh.de/Erste_Hilfe/Erste_Hilfe_PDF_2016_NEU/UKH_K11_Erste-Hilfe_in_Gesundheitsdiensten.pdf')
+            'https://www.ukh.de/unternehmen-und-beschaeftigte/ersthelfende-im-betrieb/erste-hilfe-lehrgaenge-fuer-betriebe#c11061')
     taggedValue('descr', HK11)
 
 
@@ -963,7 +963,7 @@ class K13(Interface):
     )
 
     taggedValue('infolink',
-                'https://www.ukh.de/fileadmin/ukh.de/Erste_Hilfe/Erste_Hilfe_PDF_2016_NEU/UKH_K13_Erste-Hilfe_in_Kindertageseinrichtungen__in_freier_Traegerschaft.pdf')
+            'https://www.ukh.de/unternehmen-und-beschaeftigte/ersthelfende-im-betrieb/erste-hilfe-lehrgaenge-fuer-betriebe#c11051')
     taggedValue('descr', HK13)
 
 
@@ -1030,10 +1030,10 @@ def voc_subject(context):
 
 class IKontakt(Interface):
 
-    betreff = schema.Choice(
-        title=_(u'Betreff'),
-        source = voc_subject,
-        )
+    #betreff = schema.Choice(
+    #    title=_(u'Betreff'),
+    #    source = voc_subject,
+    #    )
 
     text = schema.Text(
         title=_(u'Nachricht')

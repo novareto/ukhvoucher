@@ -1,0 +1,72 @@
+<div>
+  <h1>Abweichungsprüfung</h1>
+  <p>Hier können Sie über die komplette Tabelle suchen...</p>
+  <input id="myInput" type="text" placeholder="Suchbegriff...">
+  <br>
+  <br>
+  <table id="journal_table" class="tablesorter table table-bordered table-striped table-condensed"
+         tal:define="content view.entries" tal:condition="content">
+    <thead>
+      <tr>
+            <th width="80">Datum Antrag</th>
+            <th>Mitglied / Zuordnung</th>
+            <th>Kat</th>
+            <th>Daten vorheriger Antrag</th>
+            <th>Daten aktueller Antrag</th>
+            <th>Abw. %</th>
+            <th>Begründung</th>
+      </tr>
+    </thead>
+    <tbody id="myTable">
+      <tr tal:repeat="result content" tal:attributes="class repeat['result'].odd() and 'odd' or 'even'">
+            <td tal:content="result.datum1.replace('-','.')"> </td>
+      <td>
+        <a href="#" tal:attributes="href view.application_url() +'/abwadminchange?OID=' + str(result.oid) + '&KAT=' + result.kat + '&ZYKLUS=' + result.zyklus">
+                <span tal:content="result.oid"> </span>
+        </a>
+      </td>
+            <td tal:content="result.kat"> </td>
+      <div tal:condition="result.kat.strip() == 'K1' or result.kat.strip() == 'K2'">
+              <td tal:content="u'B-Scheine = ' + result.vjaz + u' Beschäftigte = ' + result.vj01 + u' Standorte = ' + result.vj02"> </td>
+              <td tal:content="u'B-Scheine = ' + result.ajaz + u' Beschäftigte = ' + result.aj01 + u' Standorte = ' + result.aj02"> </td>
+      </div>
+      <div tal:condition="result.kat.strip() == 'K3'">
+              <td tal:content="u'B-Scheine = ' + result.vjaz + u' Kitagruppen = ' + result.vj01 + u' Standorte = ' + result.vj02"> </td>
+              <td tal:content="u'B-Scheine = ' + result.ajaz + u' Kitagruppen = ' + result.aj01 + u' Standorte = ' + result.aj02"> </td>
+      </div>
+      <div tal:condition="result.kat.strip() == 'K4'">
+              <td tal:content="u'B-Scheine = ' + result.vjaz + u' Kolonnen = ' + result.vj01"> </td>
+              <td tal:content="u'B-Scheine = ' + result.ajaz + u' Kolonnen = ' + result.aj01"> </td>
+      </div>
+      <div tal:condition="result.kat.strip() == 'K5' or result.kat.strip() == 'K6'">
+              <td tal:content="u'B-Scheine = ' + result.vjaz + u' Beschäftigte = ' + result.vj01"> </td>
+              <td tal:content="u'B-Scheine = ' + result.ajaz + u' Beschäftigte = ' + result.aj01"> </td>
+      </div>
+      <div tal:condition="result.kat.strip() == 'K7'">
+              <td tal:content="u'B-Scheine = ' + result.vjaz + u' Lehrkräfte = ' + result.vj01"> </td>
+              <td tal:content="u'B-Scheine = ' + result.ajaz + u' Lehrkräfte = ' + result.aj01"> </td>
+      </div>
+      <div tal:condition="result.kat.strip() == 'K8'">
+              <td tal:content="u'B-Scheine = ' + result.vjaz + u' Standorte = ' + result.vj01"> </td>
+              <td tal:content="u'B-Scheine = ' + result.ajaz + u' Standorte = ' + result.aj01"> </td>
+      </div>
+      <div tal:condition="result.kat.strip() == 'K9'">
+              <td tal:content="u'B-Scheine = ' + result.vjaz + u' Gruppen = ' + result.vj01"> </td>
+              <td tal:content="u'B-Scheine = ' + result.ajaz + u' Gruppen = ' + result.aj01"> </td>
+      </div>
+      <div tal:condition="result.kat.strip() == 'K11'">
+              <td tal:content="u'B-Scheine = ' + result.vjaz + u' Beschäftigte = ' + result.vj01 + u' Standorte = ' + result.vj02
+                                                             + u' Beschäftigte T = ' + result.vj03 + u' Standorte T = ' + result.vj04"> </td>
+              <td tal:content="u'B-Scheine = ' + result.ajaz + u' Beschäftigte = ' + result.aj01 + u' Standorte = ' + result.aj02
+                                                             + u' Beschäftigte T = ' + result.aj03 + u' Standorte T = ' + result.aj04"> </td>
+      </div>
+      <div tal:condition="result.kat.strip() == 'K13'">
+              <td tal:content="u'B-Scheine = ' + result.vjaz + u' Gruppen = ' + result.vj01"> </td>
+              <td tal:content="u'B-Scheine = ' + result.ajaz + u' Gruppen = ' + result.aj01"> </td>
+      </div>
+            <td tal:content="result.abw"> </td>
+            <td tal:content="result.grund"> </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

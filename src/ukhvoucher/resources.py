@@ -20,3 +20,5 @@ ukhvouchers = Resource(
 
 
 ehcss = Resource(library, "eh.css")
+
+suche_js = Resource(library, 'suche.js', depends=[jquery, tablesorter])

@@ -20,7 +20,7 @@ Anzahl der Betreuer/innen der Kindergruppen und Jugendfeuerwehren (inkl. deren V
   <font color="red"><b> Achtung! </b></font>
 </p>
 <p>
-Ihre Antragsdaten für den Zeitraum 2021/2022 weichen um 10 % oder mehr vom vorhergehenden Budgetantrag ab.
+Ihre Antragsdaten für den Zeitraum 2023/2024 weichen um 10 % oder mehr vom vorhergehenden Budgetantrag ab.
 </p>
 <p>
 Bitte begründen Sie die Abweichung und bestätigen Sie die Richtigkeit Ihrer Angaben.
@@ -40,9 +40,10 @@ Falls Sie sich vertippt haben, können Sie über "Abbrechen" zu der Eingabemaske
 </div>
 
 <p>
-Basierend auf den aktuell gültigen Gebühren* ergibt sich ein Betrag in Höhe von <font color="red"><b tal:content="data['betrag']"> </b> € </font> zur
+Basierend auf den aktuell gültigen <a target="_blank" href="https://www.ukh.de/feuerwehr/erste-hilfe/erste-hilfe-lehrgaenge-feuerwehr"><font color="#0000FF"> Gebühren </font></a>
+ergibt sich ein Betrag in Höhe von <font color="red"><b tal:content="data['betrag']"> </b> € </font> zur
 Durchführung von Erste-Hilfe-Lehrgängen für 10 % der aktiven Einsatzkräfte sowie für
-jede/n Betreuer/in für die Kalenderjahre 2021 und 2022.
+jede/n Betreuer/in für die Kalenderjahre 2023 und 2024.
 </p>
 
 <p>
@@ -109,5 +110,4 @@ Der Betrag in Höhe von <font color="red"><b tal:content="data['zahlbetrag']"> <
     <span metal:use-macro="macro['action-inline']"></span>
   </span>
 </form>
-* Die aktuell gültigen Gebühren entnehmen Sie bitte www.ukh.de, Webcode U1081.
 </div>

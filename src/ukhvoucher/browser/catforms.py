@@ -7,6 +7,7 @@ import datetime
 from ukhvoucher import CREATED
 from ukhvoucher.apps import UserRoot
 from ukhvoucher.models import Voucher, Generation
+from ukhvoucher.models import EHAbweichung
 from ukhvoucher.interfaces import IUserLayer
 from ukhvoucher.interfaces import K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K13
 
@@ -236,7 +237,7 @@ class CalculateInsert(Action):
             user_oid, login, az = principal.get_user_info
             # geändert !!! es wurde die user_oid geschrieben, das hat zu fehlern im pdf geführt... 05.11.2018 mseibert
             if az == 'eh':
-                userid = login 
+                userid = login
             else:
                 userid = principal.id
             ###################################
@@ -268,15 +269,98 @@ class CalculateInsert(Action):
 
             session.add(generation)
         amount = form.calculate(**data)
-        insert(form, amount)
-        form.flash(u'Wir haben %s Berechtigungsscheine erzeugt.', type="info")
-        url = form.application_url()
-        ### INVALIDATION
-        principal = uvclight.utils.current_principal()
-        principal.getVouchers()
-        return SuccessMarker('Success', True, url=url)
+        #########################################################################
+        # NEU 01.07.2024
+        # Abweichungsprüfung
+        # ABW = True == Prüfung
+        #########################################################################
+        ABW = False
+        principal = form.request.principal
+        kat = form._iface.getName()
+        cat_oldvouchers = principal.getOldVouchers(cat=kat)
+        if cat_oldvouchers:
+        # ACHTUNG !!! Wenn Vorjahr nichts? Was dann...??? Testen
+            vorjahr = len(cat_oldvouchers)
+            if vorjahr > 0:
+                grundlage = cat_oldvouchers[0].displayData
+            #print "Vorjahr -->", len(cat_oldvouchers) , "Grundlage", grundlage
+            #print "Aktuell -->", amount, "Grundlage", data
+            #import pdb; pdb.set_trace()
+            abweichung = (amount *100 / vorjahr) - 100
+            abweichung = int(abweichung)
+            print "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
+            print "Abweichung: ", abweichung
+            print "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
+            ### Sollten unterschiedliche Abweichungen möglich sein, erfolgt die Prüfung ab hier...
+            if kat == 'K1':
+                if abweichung >= 10 or abweichung <= -10:
+                    ABW = True
+            elif kat == 'K2':
+                if abweichung >= 10 or abweichung <= -10:
+                    ABW = True
+            elif kat == 'K3':
+                if abweichung >= 10 or abweichung <= -10:
+                    ABW = True
+            elif kat == 'K4':
+                if abweichung >= 10 or abweichung <= -10:
+                    ABW = True
+            elif kat == 'K5':
+                if abweichung >= 10 or abweichung <= -10:
+                    ABW = True
+            elif kat == 'K6':
+                if abweichung >= 10 or abweichung <= -10:
+                    ABW = True
+            elif kat == 'K7':
+                if abweichung >= 10 or abweichung <= -10:
+                    ABW = True
+            elif kat == 'K8':
+                if abweichung >= 10 or abweichung <= -10:
+                    ABW = True
+            elif kat == 'K9':
+                if abweichung >= 10 or abweichung <= -10:
+                    ABW = True
+            elif kat == 'K11':
+                if abweichung >= 10 or abweichung <= -10:
+                    ABW = True
+            elif kat == 'K13':
+                if abweichung >= 10 or abweichung <= -10:
+                    ABW = True
+            else:
+                if abweichung >= 10 or abweichung <= -10:
+                    ABW = True
+        if ABW is True:
+            daten = {}
+            daten['kat'] = kat
+            daten['vorjahr_anz'] = vorjahr
+            daten['vorjahr_dat'] = grundlage
+            daten['aktuell_anz'] = amount
+            daten['aktuell_dat'] = data
+            daten['abweichung'] = abweichung
+            daten['actionurl'] = form.action_url
+            #print kat
+            #print "ABWEICHNUNG"
+            #print 'rechnung', abweichung
+            session = getSession()
+            session['abw'] = json.dumps(daten)
+            form.redirect(form.url(form.context, 'abweichung'))
+        else:
+            insert(form, amount)
+            form.flash(u'Wir haben %s Berechtigungsscheine erzeugt.', type="info")
+            url = form.application_url()
+            ### INVALIDATION
+            principal = uvclight.utils.current_principal()
+            principal.getVouchers()
+            return SuccessMarker('Success', True, url=url)
+        #########################################################################
+        #insert(form, amount)
+        #form.flash(u'Wir haben %s Berechtigungsscheine erzeugt.', type="info")
+        #url = form.application_url()
+        #### INVALIDATION
+        #principal = uvclight.utils.current_principal()
+        #principal.getVouchers()
+        #return SuccessMarker('Success', True, url=url)
 
- 
+
 from zope.interface import Interface
 
 class KGBaseForm(uvclight.Form):
@@ -646,3 +730,284 @@ class K13Form(KGBaseForm):
 
     def calculate(self, gruppen, bestaetigung):
         return gruppen
+
+
+#########################################################################
+# NEU 01.07.2024
+# Abweichungsprüfung
+#########################################################################
+#import pdb; pdb.set_trace()
+
+from uvc.api import api
+from ul.auth import require
+from ..apps import UserRoot
+from zope import interface, schema
+from ..interfaces import IUserLayer
+from cromlech.browser import getSession
+from dolmen.forms.base import NO_VALUE
+
+
+class IABW(interface.Interface):
+
+    begr = schema.TextLine(
+        title=u"Begründung",
+        required=True,
+    )
+
+
+def getEHABWData(oid, kat, zyklus):
+    session = get_session('ukhvoucher')
+    q = session.query(EHAbweichung).filter(
+        EHAbweichung.oid == str(oid),
+        EHAbweichung.kat == kat,
+        EHAbweichung.zyklus == zyklus,
+        EHAbweichung.aktion == 'antrag'
+    )
+    if q.count() == 1:
+        return q.one()
+    return None
+
+
+class ABWD(api.Form):
+    """ Page Already THERE"""
+    uvclight.layer(IUserLayer)
+    uvclight.context(UserRoot)
+    require('users.access')
+
+    template = uvclight.get_template('abweichungdisplay.cpt', __file__)
+
+    def update(self):
+        session = getSession()
+        dat = json.loads(session['abw_adat'])
+        anfrage = getEHABWData(dat['oid'], dat['kat'], dat['zyklus'])
+        daten = {}
+        try:
+            datum = anfrage.datum1
+            datum = datum.replace("-", ".")
+            daten['antragsdatum'] = datum
+            daten['kat'] = anfrage.kat
+            daten['vjaz'] = anfrage.vjaz
+            daten['vj01'] = anfrage.vj01
+            daten['vj02'] = anfrage.vj02
+            daten['vj03'] = anfrage.vj03
+            daten['vj04'] = anfrage.vj04
+            daten['ajaz'] = anfrage.ajaz
+            daten['aj01'] = anfrage.aj01
+            daten['aj02'] = anfrage.aj02
+            daten['aj03'] = anfrage.aj03
+            daten['aj04'] = anfrage.aj04
+            daten['abw'] = anfrage.abw
+            daten['grund'] = anfrage.grund
+            daten['status'] = anfrage.aktion
+            self.data = daten
+        except:
+            self.redirect(self.url(self.context, ''))
+
+
+    @api.action(u'Zurück zur Startseite', identifier="cancel")
+    def handle_cancel(self):
+        data, errors = self.extractData()
+        self.redirect(self.url(self.context, ''))
+
+
+class ABWEICHUNG(api.Form):
+    uvclight.layer(IUserLayer)
+    uvclight.context(UserRoot)
+    require('users.access')
+    label = u"Abweichungsprüfung"
+
+    @property
+    def fields(self):
+        fields = uvclight.Fields(IABW)
+        fields['begr'].htmlAttributes = {'maxlength': 250}
+        return fields
+
+    @property
+    def template(self):
+        return uvclight.get_template('abweichung.cpt', __file__)
+
+    def update(self):
+        session = getSession()
+        dat = json.loads(session['abw'])
+        from ukhvoucher.vocabularies import get_default_abrechnungszeitraum
+        default_zeitraum = get_default_abrechnungszeitraum()
+        zyklus = default_zeitraum.von.strftime('%Y') + default_zeitraum.bis.strftime('%Y')
+        anfrage = getEHABWData(self.request.principal.oid, dat['kat'], zyklus)
+        adat = {'oid': self.request.principal.oid, 'kat': dat['kat'], 'zyklus': zyklus}
+        session['abw_adat'] = json.dumps(adat)
+        if anfrage:
+            self.redirect(self.url(self.context, 'abwd'))
+            return
+        daten = {}
+        daten['zyklus'] = zyklus
+        daten['kat'] = dat['kat']
+        daten['vjaz'] = dat['vorjahr_anz']
+        daten['vj01'] = ''
+        daten['vj02'] = ''
+        daten['vj03'] = ''
+        daten['vj04'] = ''
+        daten['ajaz'] = dat['aktuell_anz']
+        daten['aj01'] = ''
+        daten['aj02'] = ''
+        daten['aj03'] = ''
+        daten['aj04'] = ''
+        daten['abw'] = dat['abweichung']
+        daten['korrektur'] = ''
+        vj = dat['vorjahr_dat']
+        vj = vj.split(";")
+        print "##################################################"
+        print vj
+        print "##################################################"
+        if vj[0] == "Manuelle Erzeugung":
+            # K1 + K2
+            if dat['kat'] == 'K1' or dat['kat'] == 'K2':
+                daten['vj01'] = ''
+                daten['vj02'] = ''
+                daten['aj01'] = dat['aktuell_dat']['mitarbeiter']
+                daten['aj02'] = dat['aktuell_dat']['standorte']
+            # K3
+            elif dat['kat'] == 'K3':
+                daten['vj01'] = ''
+                daten['vj02'] = ''
+                daten['aj01'] = dat['aktuell_dat']['gruppen']
+                daten['aj02'] = dat['aktuell_dat']['kitas']
+            # K4
+            elif dat['kat'] == 'K4':
+                daten['vj01'] = ''
+                daten['aj01'] = dat['aktuell_dat']['kolonne']
+            # K5
+            elif dat['kat'] == 'K5' or dat['kat'] == 'K6':
+                daten['vj01'] = ''
+                daten['aj01'] = dat['aktuell_dat']['mitarbeiter']
+            # K7
+            elif dat['kat'] == 'K7':
+                daten['vj01'] = ''
+                daten['aj01'] = dat['aktuell_dat']['lehrkraefte']
+            # K8
+            elif dat['kat'] == 'K8':
+                daten['vj01'] = ''
+                daten['aj01'] = dat['aktuell_dat']['schulstandorte']
+            # K9
+            elif dat['kat'] == 'K9':
+                daten['vj01'] = ''
+                daten['aj01'] = dat['aktuell_dat']['gruppen']
+            # K11
+            elif dat['kat'] == 'K11':
+                daten['vj01'] = ''
+                daten['vj02'] = ''
+                daten['vj03'] = ''
+                daten['vj04'] = ''
+                daten['aj01'] = dat['aktuell_dat']['ma_verwaltung']
+                daten['aj02'] = dat['aktuell_dat']['st_verwaltung']
+                daten['aj03'] = dat['aktuell_dat']['ma_technik']
+                daten['aj04'] = dat['aktuell_dat']['st_technik']
+            # K13
+            elif dat['kat'] == 'K13':
+                daten['vj01'] = ''
+                daten['aj01'] = dat['aktuell_dat']['gruppen']
+        else:
+            # K1 + K2
+            if dat['kat'] == 'K1' or dat['kat'] == 'K2':
+                AB = vj[1].split(":")
+                daten['vj01'] = AB[1]
+                AS = vj[2].split(":")
+                daten['vj02'] = AS[1]
+                daten['aj01'] = dat['aktuell_dat']['mitarbeiter']
+                daten['aj02'] = dat['aktuell_dat']['standorte']
+            # K3
+            elif dat['kat'] == 'K3':
+                AB = vj[2].split(":")
+                daten['vj01'] = AB[1]
+                AS = vj[1].split(":")
+                daten['vj02'] = AS[1]
+                daten['aj01'] = dat['aktuell_dat']['gruppen']
+                daten['aj02'] = dat['aktuell_dat']['kitas']
+            # K4
+            elif dat['kat'] == 'K4':
+                AB = vj[1].split(":")
+                daten['vj01'] = AB[1]
+                daten['aj01'] = dat['aktuell_dat']['kolonne']
+            # K5
+            elif dat['kat'] == 'K5' or dat['kat'] == 'K6':
+                AB = vj[1].split(":")
+                daten['vj01'] = AB[1]
+                daten['aj01'] = dat['aktuell_dat']['mitarbeiter']
+            # K7
+            elif dat['kat'] == 'K7':
+                AB = vj[1].split(":")
+                daten['vj01'] = AB[1]
+                daten['aj01'] = dat['aktuell_dat']['lehrkraefte']
+            # K8
+            elif dat['kat'] == 'K8':
+                AS = vj[1].split(":")
+                daten['vj01'] = AS[1]
+                daten['aj01'] = dat['aktuell_dat']['schulstandorte']
+            # K9
+            elif dat['kat'] == 'K9':
+                AB = vj[1].split(":")
+                daten['vj01'] = AB[1]
+                daten['aj01'] = dat['aktuell_dat']['gruppen']
+            # K11
+            elif dat['kat'] == 'K11':
+                AB = vj[3].split(":")
+                daten['vj01'] = AB[1]
+                AS = vj[0].split(":")
+                daten['vj02'] = AS[1]
+                TB = vj[4].split(":")
+                daten['vj03'] = TB[1]
+                TS = vj[1].split(":")
+                daten['vj04'] = TS[1]
+                daten['aj01'] = dat['aktuell_dat']['ma_verwaltung']
+                daten['aj02'] = dat['aktuell_dat']['st_verwaltung']
+                daten['aj03'] = dat['aktuell_dat']['ma_technik']
+                daten['aj04'] = dat['aktuell_dat']['st_technik']
+            # K13
+            elif dat['kat'] == 'K13':
+                AB = vj[1].split(":")
+                daten['vj01'] = AB[1]
+                daten['aj01'] = dat['aktuell_dat']['gruppen']
+        self.daten = daten
+
+
+    @api.action(u'Abbrechen und Daten neu eintragen', identifier="cancel")
+    def handle_cancel(self):
+        data, errors = self.extractData()
+        self.flash(u"Aktion abgebrochen.")
+        self.redirect(self.url(self.context, ''))
+
+
+    @api.action(u'Angaben sind korrekt, mit Begründung übernehmen', identifier="notcancel")
+    def handle_save(self):
+        data, errors = self.extractData()
+        if data['begr'] is NO_VALUE or data['begr'].strip() == "":
+            self.flash(u"Bitte geben Sie eine Begründung der Abweichung ein.")
+            return
+        oid=self.request.principal.oid
+        benutzer=self.request.principal.id
+        #import pdb; pdb.set_trace()
+        session = get_session('ukhvoucher')
+        abweintrag = EHAbweichung(
+            datum=datetime.datetime.now().strftime('%Y-%m-%d'),
+            datum1=datetime.datetime.now().strftime('%d-%m-%Y'),
+            zyklus=self.daten['zyklus'],
+            oid=oid,
+            kat=self.daten['kat'],
+            benutzer=benutzer,
+            vjaz=self.daten['vjaz'],
+            vj01=self.daten['vj01'],
+            vj02=self.daten['vj02'],
+            vj03=self.daten['vj03'],
+            vj04=self.daten['vj04'],
+            ajaz=self.daten['ajaz'],
+            aj01=self.daten['aj01'],
+            aj02=self.daten['aj02'],
+            aj03=self.daten['aj03'],
+            aj04=self.daten['aj04'],
+            abw=self.daten['abw'],
+            grund=data['begr'],
+            aktion=u'antrag',
+            korrektur=u'korrektur',
+        )
+        session.add(abweintrag)
+        self.flash(u"Antrag erfolgt.")
+        self.redirect(self.url(self.context, 'abwd'))

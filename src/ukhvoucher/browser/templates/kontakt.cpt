@@ -1,0 +1,25 @@
+<h2>
+  Bitte senden Sie uns Ihre Nachricht.
+</h2>
+<p>
+  <span style="color:#000000">
+    Bitte senden Sie uns über diese Funktion ausschließlich Fragen/Anmerkungen zur Ersten Hilfe
+    <br>
+    (z.B. zu Berechtigungsscheinen, Kontingenten, Lehrgangsteilnahmen).
+    <br>
+    <br>
+    Materialbestellungen und Fragen/Anmerkungen zu anderen Themen richten Sie bitte an
+  </span>
+  <a href="mailto:ukh@ukh.de">
+    <span style="color:#0000FF">
+      <b>
+        ukh@ukh.de. 
+      </b>
+    </span>
+  </a>
+  <br>
+  <span style="color:#000000">
+    Vielen Dank.
+  </span>
+</p>
+<div metal:use-macro="macro['editform']"/>

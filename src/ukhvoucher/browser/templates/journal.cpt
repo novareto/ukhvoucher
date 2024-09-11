@@ -1,5 +1,9 @@
 <div>
   <h1>Historie</h1>
+  <p>Hier können Sie über die komplette Tabelle suchen...</p>
+  <input id="myInput" type="text" placeholder="Suchbegriff...">
+  <br>
+  <br>
   <table id="journal_table" class="tablesorter table table-bordered table-striped table-condensed" tal:define="content view.entries" tal:condition="content">
     <thead>
       <tr>
@@ -10,7 +14,7 @@
 	    <th>Notiz</th>
       </tr>
     </thead>
-    <tbody>
+    <tbody id="myTable">
       <tr tal:repeat="result content" tal:attributes="class repeat['result'].odd() and 'odd' or 'even'">
 	    <td tal:content="result.oid"> </td>
 	    <td tal:content="result.date.strftime('%Y-%m-%d')"> </td>

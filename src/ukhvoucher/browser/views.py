@@ -26,10 +26,11 @@ from ..interfaces import IAdminLayer, IUserLayer, K10
 from ..interfaces import IModelContainer, get_oid, get_journal_entry_title
 from ..models import JournalEntry
 from ..resources import ukhcss
-from ..resources import ukhvouchers, masked_input
+from ..resources import ukhvouchers, masked_input, suche_js
 from .batch import get_dichotomy_batches
 from .ffw import getData, getKto
-from fuzzywuzzy import fuzz
+#from fuzzywuzzy import fuzz
+from catforms import getEHABWData
 
 
 cache = GenericCache(maxsize=5000)
@@ -79,6 +80,12 @@ class UserRootIndexBase(object):
         self.address = self.principal.getAddress()
         self.vouchers = self.principal.getVouchers
         self.raw_categories = self.principal.getCategory()
+        #########################################################################
+        # NEU 01.07.2024
+        # Abweichungsprüfung
+        #########################################################################
+        self.old_vouchers = self.principal.getOldVouchers
+        #########################################################################
 
         if K10 in self.raw_categories:
             self.redirect(self.url(self.context, 'ffwform'))
@@ -92,7 +99,22 @@ class UserRootIndexBase(object):
                                    name=name.lower() + 'form')
             form.update()
             form.updateForm()
-
+            #########################################################################
+            # NEU 01.07.2024
+            # Abweichungsprüfung
+            #########################################################################
+            from ukhvoucher.vocabularies import get_default_abrechnungszeitraum
+            default_zeitraum = get_default_abrechnungszeitraum()
+            zyklus = default_zeitraum.von.strftime('%Y') + default_zeitraum.bis.strftime('%Y')
+            oid = self.principal.oid
+            kat = name
+            #import pdb; pdb.set_trace()
+            ret = getEHABWData(oid, kat, zyklus)
+            if ret:
+                abwstatus = u'offen'
+            else:
+                abwstatus = None
+            #########################################################################
             yield {
                 'name': name,
                 'doc': cat.getDoc(),
@@ -101,6 +123,12 @@ class UserRootIndexBase(object):
                 'url': '%s/%sform' % (self.application_url(), name.lower()),
                 'vouchers': self.vouchers(),
                 'form': form,
+                #########################################################################
+                # NEU 01.07.2024
+                # Abweichungsprüfung
+                #########################################################################
+                'abwstatus': abwstatus,
+                #########################################################################
                 }
 
 
@@ -412,6 +440,9 @@ class JournalView(uvclight.Page):
     uvclight.layer(IAdminLayer)
     require('manage.vouchers')
     template = uvclight.get_template('journal.cpt', __file__)
+
+    def update(self):
+        suche_js.need()
 
     @property
     def entries(self):

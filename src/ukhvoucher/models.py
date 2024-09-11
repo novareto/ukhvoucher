@@ -274,7 +274,7 @@ class Account(Base, Location):
     nname = Column('nname', StrippedString)
     phone = Column('tlnr', StrippedString)
     vorwahl = Column('vwhl', StrippedString)
-    anrede = Column('anr', StrippedString)
+    #anrede = Column('anr', StrippedString)
     rechte = Column('rechte', String)
     password = Column('passwort', String)
     merkmal = Column('merkmal', String)
@@ -628,3 +628,39 @@ class Journal(SQLContainer):
 
     def key_converter(self, id):
         return int(id)
+
+    def query_filters(self, query):
+        return query.order_by(self.model.jid.desc())
+
+
+#########################################################################
+# NEU 01.07.2024
+# Abweichungsprüfung
+#########################################################################
+
+
+class EHAbweichung(Base):
+    __tablename__ = TABLENAMES['z1ehrabw']
+    if schema:
+        __table_args__ = {"schema": schema[:-1]}
+
+    datum = Column('datum', String(10))
+    datum1 = Column('datum1', String(10))
+    zyklus = Column('zyklus', String(8), primary_key=True)
+    oid = Column('oid', String(15), primary_key=True)
+    kat = Column('kat', String(3), primary_key=True)
+    benutzer = Column('benutzer', String(8))
+    vjaz = Column('vjaz', String(6))
+    vj01 = Column('vj01', String(6))
+    vj02 = Column('vj02', String(6))
+    vj03 = Column('vj03', String(6))
+    vj04 = Column('vj04', String(6))
+    ajaz = Column('ajaz', String(6))
+    aj01 = Column('aj01', String(6))
+    aj02 = Column('aj02', String(6))
+    aj03 = Column('aj03', String(6))
+    aj04 = Column('aj04', String(6))
+    abw = Column('abw', String(6))
+    grund = Column('grund', String(250))
+    korrektur = Column('korrektur', String(250))
+    aktion = Column('aktion', String(30), primary_key=True)

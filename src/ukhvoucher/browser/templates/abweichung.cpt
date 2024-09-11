@@ -1,0 +1,268 @@
+<div tal:define="data view.daten">
+  <form enctype="multipart/form-data" method="post" novalidate="novalidate"
+        action="" class="form" tal:attributes="action view.action_url">
+    <h2> Abweichung zum Vorjahreszeitraum </h2>
+    <h2>
+      <small>
+        Guten Tag,<br>
+        Ihre Angaben weichen von den Daten des Vorjahreszeitraums ab:
+      </small>
+    </h2>
+
+    <div tal:condition="data['kat'] == 'K1' or data['kat'] == 'K2'">
+      <table style="border: 1px solid black;">
+        <tr>
+          <th width=170px></th>
+          <th width=220px><span style="padding-left: 3px;"> Anzahl Beschäftigte (ohne Beamte) </span></th>
+          <th width=120px><span style="padding-left: 3px;"> Standorte </span></th>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Vorjahreszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['vj01']"></span>
+          </td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['vj02']"></span>
+          </td>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Aktueller Antragszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['aj01']"></span>
+          </td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['aj02']"></span>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div tal:condition="data['kat'] == 'K3'">
+      <table style="border: 1px solid black;">
+        <tr>
+          <th width=170px></th>
+          <th width=220px><span style="padding-left: 3px;"> Anzahl der Kindergruppen </span></th>
+          <th width=220px><span style="padding-left: 3px;"> Anzahl Kita Standorte </span></th>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Vorjahreszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['vj01']"></span>
+          </td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['vj02']"></span>
+          </td>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Aktueller Antragszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['aj01']"></span>
+          </td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['aj02']"></span>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div tal:condition="data['kat'] == 'K4'">
+      <table style="border: 1px solid black;">
+        <tr>
+          <th width=170px></th>
+          <th width=220px><span style="padding-left: 3px;"> Kolonnen </span></th>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Vorjahreszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['vj01']"></span>
+          </td>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Aktueller Antragszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['aj01']"></span>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div tal:condition="data['kat'] == 'K5' or data['kat'] == 'K6'">
+      <table style="border: 1px solid black;">
+        <tr>
+          <th width=170px></th>
+          <th width=220px><span style="padding-left: 3px;"> Anzahl Beschäftigte (ohne Beamte) </span></th>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Vorjahreszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['vj01']"></span>
+          </td>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Aktueller Antragszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['aj01']"></span>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div tal:condition="data['kat'] == 'K7'">
+      <table style="border: 1px solid black;">
+        <tr>
+          <th width=170px></th>
+          <th width=220px><span style="padding-left: 3px;"> Anzahl Lehrkräfte </span></th>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Vorjahreszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['vj01']"></span>
+          </td>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Aktueller Antragszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['aj01']"></span>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div tal:condition="data['kat'] == 'K8'">
+      <table style="border: 1px solid black;">
+        <tr>
+          <th width=170px></th>
+          <th width=220px><span style="padding-left: 3px;"> Anzahl Schulstandorte </span></th>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Vorjahreszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['vj01']"></span>
+          </td>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Aktueller Antragszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['aj01']"></span>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div tal:condition="data['kat'] == 'K9'">
+      <table style="border: 1px solid black;">
+        <tr>
+          <th width=170px></th>
+          <th width=220px><span style="padding-left: 3px;"> Anzahl Gruppen </span></th>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Vorjahreszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['vj01']"></span>
+          </td>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Aktueller Antragszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['aj01']"></span>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div tal:condition="data['kat'] == 'K11'">
+      <table style="border: 1px solid black;">
+        <tr>
+          <th width=170px></th>
+          <th width=350px><span style="padding-left: 3px;"> Anzahl Beschäftigte (ohne Beamte) in der Verwaltung </span></th>
+          <th width=250px><span style="padding-left: 3px;"> Anzahl Standorte der Verwaltung </span></th>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Vorjahreszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['vj01']"></span>
+          </td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['vj02']"></span>
+          </td>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Aktueller Antragszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['aj01']"></span>
+          </td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['aj02']"></span>
+          </td>
+        </tr>
+      </table>
+      <table style="border: 1px solid black;">
+        <tr>
+          <th width=170px></th>
+          <th width=350px><span style="padding-left: 3px;"> Anzahl Beschäftigte (ohne Beamte) im technischen Bereich </span></th>
+          <th width=250px><span style="padding-left: 3px;"> Anzahl Standorte des technischen Bereichs </span></th>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Vorjahreszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['vj03']"></span>
+          </td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['vj04']"></span>
+          </td>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Aktueller Antragszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['aj03']"></span>
+          </td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['aj04']"></span>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div tal:condition="data['kat'] == 'K13'">
+      <table style="border: 1px solid black;">
+        <tr>
+          <th width=170px></th>
+          <th width=220px><span style="padding-left: 3px;"> Anzahl der Kindergruppen </span></th>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Vorjahreszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['vj01']"></span>
+          </td>
+        </tr>
+        <tr style="border-top: 1px solid black;">
+          <td><span style="padding-left: 3px;"> Aktueller Antragszeitraum </span></td>
+          <td style="border-left: 1px solid black;">
+            <span style="padding-left: 3px;" tal:content="data['aj01']"></span>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <h2>
+      <small>
+        Bitte prüfen Sie Ihre Angaben und korrigieren diese gegebenenfalls.
+        Wenn Ihre Angaben korrekt sind, begründen Sie die Abweichung.
+        <br>
+        Felder mit * sind Pflichtfelder, diese müssen gefüllt werden.
+      </small>
+    </h2>
+
+    <div class="form-group" tal:define="widget view.fieldWidgets.get('form.field.begr')">
+      <label> Begründung der Abweichung *</label><br>
+      <span metal:use-macro="macro['field-inline']"/>
+    </div>
+
+    <span tal:define="widget view.actionWidgets.get('form.action.notcancel')">
+      <span metal:use-macro="macro['action-inline']"></span>
+    </span>
+    <span tal:define="widget view.actionWidgets.get('form.action.cancel')">
+      <span metal:use-macro="macro['action-inline']"></span>
+    </span>
+  </form>
+</div>
