@@ -8,7 +8,7 @@ from ul.auth import require
 from ..apps import UserRoot
 from datetime import datetime, timedelta
 from dolmen.forms import base
-from docxtpl import DocxTemplate
+from docform import DocxTemplate
 from zope import interface, schema
 from ..interfaces import IUserLayer
 from cromlech.browser import getSession
